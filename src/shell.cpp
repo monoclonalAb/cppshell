@@ -3,6 +3,7 @@
 #include "shell.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -16,7 +17,7 @@ void repl_loop() {
     if (!(line = repl_read_line())) {
       return;
     }
-    // args = repl_split_line();
+    args = repl_split_line(*line);
     // status = repl_execute(args);
   } while (status);
 
@@ -33,4 +34,16 @@ std::optional<std::string> repl_read_line() {
   }
 
   return buffer;
+}
+
+std::vector<std::string> repl_split_line(const std::string &line) {
+  std::vector<std::string> tokens{};
+
+  std::string token{};
+  std::istringstream iss(line);
+  while (iss >> token) {
+    tokens.push_back(token);
+  }
+
+  return tokens;
 }
