@@ -12,4 +12,4 @@ std::optional<std::string> repl_read_line();
 
 std::vector<std::string> repl_split_line(const std::string &line);
 
-void repl_execute();
+bool repl_launch(std::vector<std::string> &args);
