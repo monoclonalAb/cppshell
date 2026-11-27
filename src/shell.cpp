@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <unordered_map>
@@ -22,7 +23,7 @@ void repl_loop() {
       return;
     }
     args = repl_split_line(*line);
-    // status = repl_execute(args);
+    status = repl_execute(args);
   } while (status);
 
   return;
@@ -82,6 +83,12 @@ bool repl_launch(std::vector<std::string> &args) {
 
 using BuiltinFn = bool (*)(const std::vector<std::string> &);
 
+static const std::unordered_map<std::string_view, BuiltinFn> builtins{
+    {"cd", builtin_cd},
+    {"help", builtin_help},
+    {"exit", builtin_exit},
+};
+
 bool builtin_cd(const std::vector<std::string> &args) {
   int n{static_cast<int>(args.size())};
 
@@ -105,5 +112,27 @@ bool builtin_cd(const std::vector<std::string> &args) {
   return true;
 }
 
-static const std::unordered_map<std::string_view, BuiltinFn> builtins{
-    {"cd", builtin_cd}};
+bool builtin_help(const std::vector<std::string> &) {
+  std::cout << "monoclonal's shell\n";
+  std::cout << "the following command's are built in:\n";
+  for (const auto &[name, fn] : builtins) {
+    std::cout << name << "\n";
+  }
+
+  return true;
+}
+
+bool builtin_exit(const std::vector<std::string> &) { return false; }
+
+bool repl_execute(std::vector<std::string> &args) {
+  if (args.empty()) {
+    std::cerr << "cppshell: no arguments\n";
+    return true;
+  }
+
+  if (auto it = builtins.find(args[0]); it != builtins.end()) {
+    return it->second(args);
+  }
+
+  return repl_launch(args);
+}

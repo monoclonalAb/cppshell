@@ -14,4 +14,10 @@ std::vector<std::string> repl_split_line(const std::string &line);
 
 bool repl_launch(std::vector<std::string> &args);
 
+bool repl_execute(std::vector<std::string> &args);
+
 bool builtin_cd(const std::vector<std::string> &args);
+
+bool builtin_help(const std::vector<std::string> &args);
+
+bool builtin_exit(const std::vector<std::string> &args);
