@@ -8,6 +8,7 @@
 #include <string>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <unordered_map>
 #include <vector>
 
 void repl_loop() {
@@ -21,7 +22,7 @@ void repl_loop() {
       return;
     }
     args = repl_split_line(*line);
-    status = repl_launch(args);
+    // status = repl_execute(args);
   } while (status);
 
   return;
@@ -31,7 +32,7 @@ std::optional<std::string> repl_read_line() {
   std::string buffer;
   if (!std::getline(std::cin, buffer)) {
     if (!std::cin.eof()) {
-      std::cerr << "readline\n";
+      std::cerr << "cppshell: readline\n";
     }
     return std::nullopt;
   }
@@ -78,3 +79,31 @@ bool repl_launch(std::vector<std::string> &args) {
 
   return true;
 }
+
+using BuiltinFn = bool (*)(const std::vector<std::string> &);
+
+bool builtin_cd(const std::vector<std::string> &args) {
+  int n{static_cast<int>(args.size())};
+
+  if (n == 1) {
+    const char *home{std::getenv("HOME")};
+    if (!home) {
+      std::cerr << "cppshell: no HOME directory set\n";
+      return true;
+    }
+    if (chdir(home) == -1) {
+      perror("cppshell");
+    }
+  } else if (n == 2) {
+    if (chdir(args[1].c_str()) == -1) {
+      perror("cppshell");
+    }
+  } else {
+    std::cerr << "cppshell: too many arguments\n";
+  }
+
+  return true;
+}
+
+static const std::unordered_map<std::string_view, BuiltinFn> builtins{
+    {"cd", builtin_cd}};

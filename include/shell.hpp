@@ -13,3 +13,5 @@ std::optional<std::string> repl_read_line();
 std::vector<std::string> repl_split_line(const std::string &line);
 
 bool repl_launch(std::vector<std::string> &args);
+
+bool builtin_cd(const std::vector<std::string> &args);
